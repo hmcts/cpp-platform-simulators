@@ -1,8 +1,5 @@
 package uk.gov.justice.dcs.tramsformer;
 
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-import static jakarta.ws.rs.core.HttpHeaders.CONTENT_TYPE;
-
 import uk.gov.hmcts.dcs.openapi.model.ErrorResponsePayload;
 
 import java.util.ArrayList;
@@ -14,6 +11,9 @@ import jakarta.json.JsonObjectBuilder;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+import static jakarta.ws.rs.core.HttpHeaders.CONTENT_TYPE;
 
 public class DcsHelper {
 

@@ -1,30 +1,29 @@
 package uk.gov.justice.twiff.transformer;
 
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DIR;
-import static uk.gov.justice.util.DateUtil.getFormattedDate;
-import static uk.gov.justice.util.FileUtil.createFile;
-
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class MessageReceivedResponseTransformer extends ResponseDefinitionTransformer {
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DIR;
+import static uk.gov.justice.util.DateUtil.getFormattedDate;
+import static uk.gov.justice.util.FileUtil.createFile;
+
+public class MessageReceivedResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     final static Logger LOGGER = LoggerFactory.getLogger(MessageReceivedResponseTransformer.class);
 
     public static final String MESSAGE_RECEIVED_RESPONSE_TRANSFORMER = "message-received-response-transformer";
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
         long currentTime = System.currentTimeMillis();
         LOGGER.info("Message received : {} ", request.getBodyAsString());
         String requestId = getRequestId(request.getBodyAsString());

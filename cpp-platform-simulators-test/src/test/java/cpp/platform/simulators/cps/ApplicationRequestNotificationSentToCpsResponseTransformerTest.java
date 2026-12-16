@@ -1,18 +1,5 @@
 package cpp.platform.simulators.cps;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static cpp.platform.simulators.util.FileUtil.deleteFiles;
-import static jakarta.json.Json.createObjectBuilder;
-import static jakarta.json.Json.createReader;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.notNullValue;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static uk.gov.justice.cps.ApplicationRequestNotificationSentToCpsResponseTransformer.APPLICATION_REQUEST_NOTIFICATION_SENT_TO_CPS_RESPONSE_TRANSFORMER;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
-
 import uk.gov.justice.cps.ApplicationRequestNotificationSentToCpsResponseTransformer;
 import uk.gov.justice.services.test.utils.core.rest.ResteasyClientBuilderFactory;
 
@@ -35,15 +22,28 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class ApplicationRequestNotificationSentToCpsResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static cpp.platform.simulators.util.FileUtil.deleteFiles;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createReader;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static uk.gov.justice.cps.ApplicationRequestNotificationSentToCpsResponseTransformer.APPLICATION_REQUEST_NOTIFICATION_SENT_TO_CPS_RESPONSE_TRANSFORMER;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
+
+class ApplicationRequestNotificationSentToCpsResponseTransformerTest {
 
     private static final String CPS_NOTIFICATION_PATH = "/CP/v1/notification/appliication-request-notification";
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(ApplicationRequestNotificationSentToCpsResponseTransformer.class)).build();
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(ApplicationRequestNotificationSentToCpsResponseTransformer.class)).build();
 
     @BeforeEach
-    public void setupTest() throws IOException {
+    void setupTest() throws IOException {
 
         deleteFiles(CPS_DIR);
         wireMockRule.stubFor(post(urlPathEqualTo(CPS_NOTIFICATION_PATH))
@@ -53,12 +53,12 @@ public class ApplicationRequestNotificationSentToCpsResponseTransformerTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         deleteFiles(CPS_DIR);
     }
 
     @Test
-    public void shouldReturnValidResponseForMultipartRequest() throws IOException {
+    void shouldReturnValidResponseForMultipartRequest() throws IOException {
         String endpointAddress = wireMockRule.baseUrl() + CPS_NOTIFICATION_PATH;
 
         MultipartFormDataOutput mdo = new MultipartFormDataOutput();

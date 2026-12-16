@@ -1,20 +1,5 @@
 package cpp.platform.simulators.govuknotify;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static cpp.platform.simulators.util.FileUtil.deleteFiles;
-import static jakarta.json.Json.createObjectBuilder;
-import static jakarta.json.Json.createReader;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.notNullValue;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static uk.gov.justice.govuknotify.GovUkNotifyGetStatusResponseTransformer.GOV_UK_NOTIFY_GET_STATUS_RESPONSE_TRANSFORMER;
-import static uk.gov.justice.govuknotify.GovUkNotifySendEmailResponseTransformer.GOV_UK_NOTIFY_SEND_EMAIL_RESPONSE_TRANSFORMER;
-
 import cpp.platform.simulators.util.SimpleHttp;
 import cpp.platform.simulators.util.SimpleHttp.Response;
 import uk.gov.justice.govuknotify.GovUkNotifyGetStatusResponseTransformer;
@@ -34,7 +19,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class GovUkNotifySendEmailResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static cpp.platform.simulators.util.FileUtil.deleteFiles;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createReader;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static uk.gov.justice.govuknotify.GovUkNotifyGetStatusResponseTransformer.GOV_UK_NOTIFY_GET_STATUS_RESPONSE_TRANSFORMER;
+import static uk.gov.justice.govuknotify.GovUkNotifySendEmailResponseTransformer.GOV_UK_NOTIFY_SEND_EMAIL_RESPONSE_TRANSFORMER;
+
+class GovUkNotifySendEmailResponseTransformerTest {
 
     private static final String EMAIL_PATH = "/v2/notifications/email";
     private static final String STATUS_PATH_REGEX = "/v2/notifications/[0-9a-fA-F-]{36}";
@@ -44,12 +44,12 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     private static final String STATUS = "status";
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(
             GovUkNotifySendEmailResponseTransformer.class,
             GovUkNotifyGetStatusResponseTransformer.class)).build();
 
     @BeforeEach
-    public void setUp() throws IOException {
+    void setUp() throws IOException {
         deleteFiles(GovUkNotifyStore.NOTIFY_DIR);
         wireMockRule.stubFor(post(urlPathEqualTo(EMAIL_PATH))
                 .willReturn(aResponse().withTransformer(GOV_UK_NOTIFY_SEND_EMAIL_RESPONSE_TRANSFORMER, null, null)));
@@ -58,12 +58,12 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         deleteFiles(GovUkNotifyStore.NOTIFY_DIR);
     }
 
     @Test
-    public void shouldAcceptSendAndReportDeliveredForOrdinaryRecipient() throws IOException {
+    void shouldAcceptSendAndReportDeliveredForOrdinaryRecipient() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + EMAIL_PATH, sendBody(ORDINARY_RECIPIENT, MaterialUrl.STRING), BEARER);
 
         assertThat(send.status(), is(201));
@@ -77,14 +77,14 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldAcceptSendWhenMaterialUrlIsAnAttachmentObject() throws IOException {
+    void shouldAcceptSendWhenMaterialUrlIsAnAttachmentObject() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + EMAIL_PATH, sendBody(ORDINARY_RECIPIENT, MaterialUrl.OBJECT), BEARER);
 
         assertThat(send.status(), is(201));
     }
 
     @Test
-    public void shouldReportPermanentFailureForReservedPermFailAddress() throws IOException {
+    void shouldReportPermanentFailureForReservedPermFailAddress() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + EMAIL_PATH, sendBody("perm-fail@simulator.notify", MaterialUrl.STRING), BEARER);
         final String notificationId = json(send.body()).getString("id");
 
@@ -93,7 +93,7 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldReportTemporaryFailureForReservedTempFailAddress() throws IOException {
+    void shouldReportTemporaryFailureForReservedTempFailAddress() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + EMAIL_PATH, sendBody("temp-fail@simulator.notify", MaterialUrl.STRING), BEARER);
         final String notificationId = json(send.body()).getString("id");
 
@@ -102,34 +102,34 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldReportPermanentFailureWhenPersonalisationCarriesMarker() throws IOException {
+    void shouldReportPermanentFailureWhenPersonalisationCarriesMarker() throws IOException {
         assertThat(polledStatusForSubject("DVLA Driver Notification - simulator.notify:permanent-failure, Fred"),
                 is("permanent-failure"));
     }
 
     @Test
-    public void shouldReportTemporaryFailureWhenPersonalisationCarriesMarker() throws IOException {
+    void shouldReportTemporaryFailureWhenPersonalisationCarriesMarker() throws IOException {
         assertThat(polledStatusForSubject("simulator.notify:temporary-failure"), is("temporary-failure"));
     }
 
     @Test
-    public void shouldReportTechnicalFailureWhenPersonalisationCarriesMarker() throws IOException {
+    void shouldReportTechnicalFailureWhenPersonalisationCarriesMarker() throws IOException {
         assertThat(polledStatusForSubject("simulator.notify:technical-failure"), is("technical-failure"));
     }
 
     @Test
-    public void shouldMatchPersonalisationMarkerIgnoringCase() throws IOException {
+    void shouldMatchPersonalisationMarkerIgnoringCase() throws IOException {
         assertThat(polledStatusForSubject("DVLA Driver Notification - SIMULATOR.NOTIFY:PERMANENT-FAILURE, FRED"),
                 is("permanent-failure"));
     }
 
     @Test
-    public void shouldReportDeliveredWhenPersonalisationMarkerNamesNoFailureStatus() throws IOException {
+    void shouldReportDeliveredWhenPersonalisationMarkerNamesNoFailureStatus() throws IOException {
         assertThat(polledStatusForSubject("simulator.notify:delivered-later"), is("delivered"));
     }
 
     @Test
-    public void shouldNotScanAttachmentObjectForPersonalisationMarker() throws IOException {
+    void shouldNotScanAttachmentObjectForPersonalisationMarker() throws IOException {
         final String body = createObjectBuilder()
                 .add("template_id", UUID.randomUUID().toString())
                 .add("email_address", ORDINARY_RECIPIENT)
@@ -143,7 +143,7 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldPreferReservedRecipientOverPersonalisationMarker() throws IOException {
+    void shouldPreferReservedRecipientOverPersonalisationMarker() throws IOException {
         final String body = sendBody("temp-fail@simulator.notify", MaterialUrl.STRING,
                 "simulator.notify:permanent-failure");
 
@@ -151,7 +151,7 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectSendMissingMaterialUrlPersonalisationWith400() throws IOException {
+    void shouldRejectSendMissingMaterialUrlPersonalisationWith400() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + EMAIL_PATH, sendBody(ORDINARY_RECIPIENT, MaterialUrl.NONE), BEARER);
 
         assertThat(send.status(), is(400));
@@ -160,7 +160,7 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectSendWithNoPersonalisationBlockWith400() throws IOException {
+    void shouldRejectSendWithNoPersonalisationBlockWith400() throws IOException {
         final String body = createObjectBuilder()
                 .add("template_id", UUID.randomUUID().toString())
                 .add("email_address", ORDINARY_RECIPIENT)
@@ -172,7 +172,7 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectSendWithNoAuthorizationHeaderWith403() throws IOException {
+    void shouldRejectSendWithNoAuthorizationHeaderWith403() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + EMAIL_PATH, sendBody(ORDINARY_RECIPIENT, MaterialUrl.STRING), null);
 
         assertThat(send.status(), is(403));
@@ -180,7 +180,7 @@ public class GovUkNotifySendEmailResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectSendWithNonBearerAuthorizationWith403() throws IOException {
+    void shouldRejectSendWithNonBearerAuthorizationWith403() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + EMAIL_PATH, sendBody(ORDINARY_RECIPIENT, MaterialUrl.STRING), "Basic dXNlcjpwYXNz");
 
         assertThat(send.status(), is(403));

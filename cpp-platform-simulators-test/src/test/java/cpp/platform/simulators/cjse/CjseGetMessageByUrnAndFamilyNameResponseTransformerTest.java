@@ -1,12 +1,5 @@
 package cpp.platform.simulators.cjse;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-
 import uk.gov.cjse.schemas.endpoint.types.SubmitRequest;
 import uk.gov.cjse.schemas.endpoint.types.SubmitResponse;
 import uk.gov.cjse.schemas.endpoint.wsdl.CJSEPort;
@@ -29,18 +22,25 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+
+class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
 
     private CjseSimulatorTestUtil cjseSimulatorTestUtil;
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options()
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options()
             .dynamicPort()
             .http2PlainDisabled(true)
             .extensions(CjseMessageReceivedResponseTransformer.class, CjseGetMessageByUrnAndFamilyNameResponseTransformer.class)).build();
 
     @BeforeEach
-    public void setupTest() throws IOException {
+    void setupTest() throws IOException {
         cjseSimulatorTestUtil = new CjseSimulatorTestUtil(wireMockRule.baseUrl());
         cjseSimulatorTestUtil.deleteFiles();
         wireMockRule.stubFor(post(urlPathEqualTo("/CJSE/message"))
@@ -55,12 +55,12 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         cjseSimulatorTestUtil.deleteFiles();
     }
 
     @Test
-    public void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_1() throws DatatypeConfigurationException, MalformedURLException {
+    void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_1() throws DatatypeConfigurationException, MalformedURLException {
 
         createFileWithId13Urn4321AndFamilyNameHurley();
         final RestClient restClient = new RestClient();
@@ -75,7 +75,7 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
 
 
     @Test
-    public void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_2() throws DatatypeConfigurationException, MalformedURLException {
+    void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_2() throws DatatypeConfigurationException, MalformedURLException {
 
         createFileWithId14Urn42TK1000218AndFamilyNamePaul();
         final RestClient restClient = new RestClient();
@@ -89,7 +89,7 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
     }
 
     @Test
-    public void givenMultipleFilesWithSameUrnAndFamilyNameThenLatestFileWithThoseValuesShouldReturn()
+    void givenMultipleFilesWithSameUrnAndFamilyNameThenLatestFileWithThoseValuesShouldReturn()
             throws DatatypeConfigurationException, MalformedURLException, InterruptedException {
 
         createFileWithId11Urn1234AndFamilyNameSmith();

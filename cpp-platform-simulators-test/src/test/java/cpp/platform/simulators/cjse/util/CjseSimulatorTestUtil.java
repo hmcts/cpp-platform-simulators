@@ -1,10 +1,5 @@
 package cpp.platform.simulators.cjse.util;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.notNullValue;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
-
 import uk.gov.cjse.schemas.endpoint.types.ExecMode;
 import uk.gov.cjse.schemas.endpoint.types.ObjectFactory;
 import uk.gov.cjse.schemas.endpoint.types.SubmitRequest;
@@ -24,6 +19,11 @@ import jakarta.xml.ws.Service;
 import jakarta.xml.ws.soap.SOAPBinding;
 
 import cpp.platform.simulators.util.FileUtil;
+
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
 
 public class CjseSimulatorTestUtil {
 

@@ -1,8 +1,5 @@
 package uk.gov.justice.util;
 
-import static java.lang.String.format;
-import static java.nio.charset.Charset.defaultCharset;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -12,6 +9,9 @@ import java.nio.file.Paths;
 import com.google.common.io.Resources;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static java.lang.String.format;
+import static java.nio.charset.Charset.defaultCharset;
 
 
 public class FileUtil {

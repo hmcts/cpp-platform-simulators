@@ -1,15 +1,5 @@
 package uk.gov.justice.dcs.tramsformer;
 
-import static java.util.Objects.nonNull;
-import static java.util.UUID.randomUUID;
-import static jakarta.json.Json.createObjectBuilder;
-import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
-import static org.apache.commons.lang3.StringUtils.EMPTY;
-import static org.apache.commons.lang3.StringUtils.isNotEmpty;
-import static jakarta.ws.rs.core.HttpHeaders.CONTENT_TYPE;
-import static uk.gov.justice.dcs.tramsformer.DcsHelper.buildScenarioFailureResponse;
-import static uk.gov.justice.dcs.tramsformer.DcsHelper.getErrorCodeList;
-
 import uk.gov.hmcts.dcs.openapi.model.DefendantOrganisation;
 import uk.gov.hmcts.dcs.openapi.model.DefendantPerson;
 import uk.gov.hmcts.dcs.openapi.model.LinkCaseAndDefendantRequest;
@@ -23,16 +13,25 @@ import java.util.Optional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class DcsLinkCaseAndDefendantResponseTransformer extends ResponseDefinitionTransformer {
+import static java.util.Objects.nonNull;
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
+import static org.apache.commons.lang3.StringUtils.EMPTY;
+import static org.apache.commons.lang3.StringUtils.isNotEmpty;
+import static jakarta.ws.rs.core.HttpHeaders.CONTENT_TYPE;
+import static uk.gov.justice.dcs.tramsformer.DcsHelper.buildScenarioFailureResponse;
+import static uk.gov.justice.dcs.tramsformer.DcsHelper.getErrorCodeList;
+
+public class DcsLinkCaseAndDefendantResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(DcsLinkCaseAndDefendantResponseTransformer.class);
 
@@ -41,8 +40,8 @@ public class DcsLinkCaseAndDefendantResponseTransformer extends ResponseDefiniti
     public static final String DCS_LINK_CASE_AND_DEFENDANT_RESPONSE_TRANSFORMER = "dcs-link-case-and-defendant-response-transformer";
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
 
         LOGGER.info("Transforming DCS link case and defendant response");
         LOGGER.info("Payload: {}", request.getBodyAsString());

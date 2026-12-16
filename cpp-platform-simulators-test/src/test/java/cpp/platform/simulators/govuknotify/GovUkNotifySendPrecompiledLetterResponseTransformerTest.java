@@ -1,21 +1,5 @@
 package cpp.platform.simulators.govuknotify;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static cpp.platform.simulators.util.FileUtil.deleteFiles;
-import static java.nio.charset.StandardCharsets.ISO_8859_1;
-import static jakarta.json.Json.createObjectBuilder;
-import static jakarta.json.Json.createReader;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.notNullValue;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static uk.gov.justice.govuknotify.GovUkNotifyGetStatusResponseTransformer.GOV_UK_NOTIFY_GET_STATUS_RESPONSE_TRANSFORMER;
-import static uk.gov.justice.govuknotify.GovUkNotifySendPrecompiledLetterResponseTransformer.GOV_UK_NOTIFY_SEND_PRECOMPILED_LETTER_RESPONSE_TRANSFORMER;
-
 import cpp.platform.simulators.util.SimpleHttp;
 import cpp.platform.simulators.util.SimpleHttp.Response;
 import uk.gov.justice.govuknotify.GovUkNotifyGetStatusResponseTransformer;
@@ -39,7 +23,23 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static cpp.platform.simulators.util.FileUtil.deleteFiles;
+import static java.nio.charset.StandardCharsets.ISO_8859_1;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createReader;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static uk.gov.justice.govuknotify.GovUkNotifyGetStatusResponseTransformer.GOV_UK_NOTIFY_GET_STATUS_RESPONSE_TRANSFORMER;
+import static uk.gov.justice.govuknotify.GovUkNotifySendPrecompiledLetterResponseTransformer.GOV_UK_NOTIFY_SEND_PRECOMPILED_LETTER_RESPONSE_TRANSFORMER;
+
+class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
 
     private static final String LETTER_PATH = "/v2/notifications/letter";
     private static final String STATUS_PATH_REGEX = "/v2/notifications/[0-9a-fA-F-]{36}";
@@ -56,12 +56,12 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     private static final String RECEIVED = "received";
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(
             GovUkNotifySendPrecompiledLetterResponseTransformer.class,
             GovUkNotifyGetStatusResponseTransformer.class)).build();
 
     @BeforeEach
-    public void setUp() throws IOException {
+    void setUp() throws IOException {
         deleteFiles(GovUkNotifyStore.NOTIFY_DIR);
         wireMockRule.stubFor(post(urlPathEqualTo(LETTER_PATH))
                 .willReturn(aResponse().withTransformer(GOV_UK_NOTIFY_SEND_PRECOMPILED_LETTER_RESPONSE_TRANSFORMER, null, null)));
@@ -70,12 +70,12 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         deleteFiles(GovUkNotifyStore.NOTIFY_DIR);
     }
 
     @Test
-    public void shouldAcceptALetterAsSecondClassAndTakeItThroughToReceived() throws IOException {
+    void shouldAcceptALetterAsSecondClassAndTakeItThroughToReceived() throws IOException {
         final String reference = UUID.randomUUID().toString();
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH, letterBody(reference, pdf(ORDINARY_LETTER), null), BEARER);
 
@@ -96,7 +96,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldAcceptAFirstClassLetterAndReportItsPostage() throws IOException {
+    void shouldAcceptAFirstClassLetterAndReportItsPostage() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH,
                 letterBody(UUID.randomUUID().toString(), pdf(ORDINARY_LETTER), FIRST_CLASS), BEARER);
 
@@ -106,7 +106,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldEndTheLifecycleAtTheFailureNamedInTheLetter() throws IOException {
+    void shouldEndTheLifecycleAtTheFailureNamedInTheLetter() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH,
                 letterBody(UUID.randomUUID().toString(), pdf("simulator.notify:validation-failed"), null), BEARER);
         final String notificationId = json(send.body()).getString("id");
@@ -117,7 +117,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldKeepALetterMarkedAcceptedAtAccepted() throws IOException {
+    void shouldKeepALetterMarkedAcceptedAtAccepted() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH,
                 letterBody(UUID.randomUUID().toString(), pdf("simulator.notify:accepted"), null), BEARER);
         final String notificationId = json(send.body()).getString("id");
@@ -128,22 +128,22 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldEndTheLifecycleAtPermanentFailureNamedInTheLetter() throws IOException {
+    void shouldEndTheLifecycleAtPermanentFailureNamedInTheLetter() throws IOException {
         assertThat(finalStatusOfALetterMarked("permanent-failure"), is("permanent-failure"));
     }
 
     @Test
-    public void shouldEndTheLifecycleAtTechnicalFailureNamedInTheLetter() throws IOException {
+    void shouldEndTheLifecycleAtTechnicalFailureNamedInTheLetter() throws IOException {
         assertThat(finalStatusOfALetterMarked("technical-failure"), is("technical-failure"));
     }
 
     @Test
-    public void shouldEndTheLifecycleAtVirusScanFailedNamedInTheLetter() throws IOException {
+    void shouldEndTheLifecycleAtVirusScanFailedNamedInTheLetter() throws IOException {
         assertThat(finalStatusOfALetterMarked("virus-scan-failed"), is("virus-scan-failed"));
     }
 
     @Test
-    public void shouldAcceptEconomyPostage() throws IOException {
+    void shouldAcceptEconomyPostage() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH,
                 letterBody(UUID.randomUUID().toString(), pdf(ORDINARY_LETTER), "economy"), BEARER);
 
@@ -152,7 +152,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldReportSecondClassForALetterRecordedWithoutPostage() throws IOException {
+    void shouldReportSecondClassForALetterRecordedWithoutPostage() throws IOException {
         final String notificationId = UUID.randomUUID().toString();
         Files.createDirectories(Paths.get(GovUkNotifyStore.NOTIFY_DIR));
         Files.write(Paths.get(GovUkNotifyStore.NOTIFY_DIR, notificationId),
@@ -165,7 +165,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectALetterWithoutContentWith400() throws IOException {
+    void shouldRejectALetterWithoutContentWith400() throws IOException {
         final String body = createObjectBuilder().add(REFERENCE, UUID.randomUUID().toString()).build().toString();
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH, body, BEARER);
 
@@ -174,7 +174,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectALetterWithoutAReferenceWith400() throws IOException {
+    void shouldRejectALetterWithoutAReferenceWith400() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH, letterBody(null, pdf(ORDINARY_LETTER), null), BEARER);
 
         assertThat(send.status(), is(400));
@@ -182,7 +182,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectContentThatIsNotAPdfWith400() throws IOException {
+    void shouldRejectContentThatIsNotAPdfWith400() throws IOException {
         final String notAPdf = Base64.getEncoder().encodeToString("plain text".getBytes(ISO_8859_1));
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH, letterBody(UUID.randomUUID().toString(), notAPdf, null), BEARER);
 
@@ -191,7 +191,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectAnUnknownPostageWith400() throws IOException {
+    void shouldRejectAnUnknownPostageWith400() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH,
                 letterBody(UUID.randomUUID().toString(), pdf(ORDINARY_LETTER), "third"), BEARER);
 
@@ -200,7 +200,7 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformerTest {
     }
 
     @Test
-    public void shouldRejectALetterWithNoAuthorizationHeaderWith403() throws IOException {
+    void shouldRejectALetterWithNoAuthorizationHeaderWith403() throws IOException {
         final Response send = SimpleHttp.post(wireMockRule.baseUrl() + LETTER_PATH,
                 letterBody(UUID.randomUUID().toString(), pdf(ORDINARY_LETTER), null), null);
 

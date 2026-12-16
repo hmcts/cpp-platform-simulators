@@ -1,12 +1,5 @@
 package cpp.platform.simulators.cjse;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import uk.gov.cjse.schemas.endpoint.types.ExecMode;
 import uk.gov.cjse.schemas.endpoint.types.ObjectFactory;
 import uk.gov.cjse.schemas.endpoint.types.SubmitRequest;
@@ -36,7 +29,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class CjseMessageReceivedResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class CjseMessageReceivedResponseTransformerTest {
 
     private static final QName SERVICE_NAME
             = new QName("http://schemas.cjse.gov.uk/endpoint/wsdl/", "CJSEService");
@@ -46,10 +46,10 @@ public class CjseMessageReceivedResponseTransformerTest {
     private CjseSimulatorTestUtil cjseSimulatorTestUtil;
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().http2PlainDisabled(true).extensions(CjseMessageReceivedResponseTransformer.class)).build();
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().http2PlainDisabled(true).extensions(CjseMessageReceivedResponseTransformer.class)).build();
 
     @BeforeEach
-    public void setupTest() throws IOException {
+    void setupTest() throws IOException {
 
         cjseSimulatorTestUtil = new CjseSimulatorTestUtil(wireMockRule.baseUrl());
         cjseSimulatorTestUtil.deleteFiles();
@@ -61,12 +61,12 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         cjseSimulatorTestUtil.deleteFiles();
     }
 
     @Test
-    public void givenValidsoaprequesttocjsesimulatorSuccessMessagereceived() throws DatatypeConfigurationException, MalformedURLException {
+    void givenValidsoaprequesttocjsesimulatorSuccessMessagereceived() throws DatatypeConfigurationException, MalformedURLException {
 
         SubmitRequest submitRequest = cjseSimulatorTestUtil.createSoapRequest("REQUST_ID", TestData.XML_MESSAGE_ESCAPED);
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -76,7 +76,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError200SimulatorShouldReturnFailureMessageWith200ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError200SimulatorShouldReturnFailureMessageWith200ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_200");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -87,7 +87,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError201SimulatorShouldReturnFailureMessageWith201ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError201SimulatorShouldReturnFailureMessageWith201ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_201");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -97,7 +97,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError202SimulatorShouldReturnFailureMessageWith202ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError202SimulatorShouldReturnFailureMessageWith202ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_202");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -107,7 +107,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError300SimulatorShouldReturnFailureMessageWith300ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError300SimulatorShouldReturnFailureMessageWith300ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_300");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -117,7 +117,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError304SimulatorShouldReturnFailureMessageWith304ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError304SimulatorShouldReturnFailureMessageWith304ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_304");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -127,7 +127,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError305SimulatorShouldReturnFailureMessageWith305ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError305SimulatorShouldReturnFailureMessageWith305ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_305");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -137,7 +137,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError306SimulatorShouldReturnFailureMessageWith306ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError306SimulatorShouldReturnFailureMessageWith306ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_306");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -147,7 +147,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void givenSoapRequestWithCorrelationIdError307SimulatorShouldReturnFailureMessageWith307ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
+    void givenSoapRequestWithCorrelationIdError307SimulatorShouldReturnFailureMessageWith307ResponseCode() throws DatatypeConfigurationException, MalformedURLException {
 
         final SubmitRequest submitRequest = createSubmitRequest("ERROR_307");
         final SubmitResponse submitResponse = cjseSimulatorTestUtil.getWebServicePort().submit(submitRequest);
@@ -165,7 +165,7 @@ public class CjseMessageReceivedResponseTransformerTest {
     }
 
     @Test
-    public void testBasicWireMockSetup() {
+    void testBasicWireMockSetup() {
 
         wireMockRule.stubFor(get(urlPathEqualTo("/some/message"))
                 .willReturn(aResponse()

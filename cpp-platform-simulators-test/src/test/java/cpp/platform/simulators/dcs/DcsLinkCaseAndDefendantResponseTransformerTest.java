@@ -1,19 +1,5 @@
 package cpp.platform.simulators.dcs;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static java.util.UUID.randomUUID;
-import static jakarta.json.Json.createReader;
-import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static uk.gov.hmcts.dcs.openapi.model.LinkCaseAndDefendantRequest.ProsecutedByEnum.CPS;
-import static uk.gov.justice.dcs.tramsformer.DcsLinkCaseAndDefendantResponseTransformer.DCS_LINK_CASE_AND_DEFENDANT_RESPONSE_TRANSFORMER;
-
 import uk.gov.hmcts.dcs.openapi.model.Defendant;
 import uk.gov.hmcts.dcs.openapi.model.DefendantOrganisation;
 import uk.gov.hmcts.dcs.openapi.model.DefendantPerson;
@@ -37,17 +23,31 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class DcsLinkCaseAndDefendantResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createReader;
+import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static uk.gov.hmcts.dcs.openapi.model.LinkCaseAndDefendantRequest.ProsecutedByEnum.CPS;
+import static uk.gov.justice.dcs.tramsformer.DcsLinkCaseAndDefendantResponseTransformer.DCS_LINK_CASE_AND_DEFENDANT_RESPONSE_TRANSFORMER;
+
+class DcsLinkCaseAndDefendantResponseTransformerTest {
 
     public static final String PROBLEM = "PROBLEM";
     private static final String DCS_OUTBOUND_LINK_CASE_AND_DEFENDANT = "/CP/dcs-outbound/v1/case/([^/]+)/defendants";
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(DcsLinkCaseAndDefendantResponseTransformer.class)).build();
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(DcsLinkCaseAndDefendantResponseTransformer.class)).build();
     private String caseUrn;
 
     @BeforeEach
-    public void setupTest() throws IOException {
+    void setupTest() throws IOException {
 
         caseUrn = randomAlphanumeric(8);
         wireMockRule.stubFor(post(urlPathMatching(DCS_OUTBOUND_LINK_CASE_AND_DEFENDANT))
@@ -57,7 +57,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnValidResponseForValidCaseAndDefendantRequest() throws JsonProcessingException {
+    void shouldReturnValidResponseForValidCaseAndDefendantRequest() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         LinkCaseAndDefendantRequest linkCaseAndDefendantRequest = buildRequest();
@@ -75,7 +75,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnBadRequestResponseForInvalidPayload() {
+    void shouldReturnBadRequestResponseForInvalidPayload() {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         final Response response = ResteasyClientBuilderFactory.clientBuilder().build().target(endpointAddress).request(MediaType.APPLICATION_JSON).post(Entity.json("This payload is invalid"));
@@ -86,7 +86,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForCaseAlreadyExists() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForCaseAlreadyExists() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         DefendantPerson defendantPerson = new DefendantPerson();
@@ -107,7 +107,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForCaseDeleted() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForCaseDeleted() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         DefendantPerson defendantPerson = new DefendantPerson();
@@ -126,7 +126,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
         assertThat(responseObject.getString("errorCode"), is("CASE_DELETED"));
     }
     @Test
-    public void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForCaseSplitMerged() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForCaseSplitMerged() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         DefendantPerson defendantPerson = new DefendantPerson();
@@ -146,7 +146,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForDefendantAlreadyExists() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForDefendantAlreadyExists() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         DefendantOrganisation defendantOrganisation = new DefendantOrganisation();
@@ -165,7 +165,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForBadRequest() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForBadRequest() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         DefendantOrganisation defendantOrganisation = new DefendantOrganisation();
@@ -184,7 +184,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForInvalidServerError() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForInvalidServerError() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         DefendantOrganisation defendantOrganisation = new DefendantOrganisation();
@@ -203,7 +203,7 @@ public class DcsLinkCaseAndDefendantResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForAnyError() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidCaseAndDefendantRequest_ForAnyError() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendants", caseUrn);
 
         DefendantOrganisation defendantOrganisation = new DefendantOrganisation();

@@ -1,12 +1,5 @@
 package cpp.platform.simulators.cjse;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-
 import uk.gov.cjse.schemas.endpoint.types.SubmitRequest;
 import uk.gov.cjse.schemas.endpoint.types.SubmitResponse;
 import uk.gov.cjse.schemas.endpoint.wsdl.CJSEPort;
@@ -30,18 +23,25 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class CjseGetMessageByCorrelationIdResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+
+class CjseGetMessageByCorrelationIdResponseTransformerTest {
 
     private CjseSimulatorTestUtil cjseSimulatorTestUtil;
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options()
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options()
             .dynamicPort()
             .http2PlainDisabled(true)
             .extensions(CjseMessageReceivedResponseTransformer.class, CjseGetMessageByCorrelationIdResponseTransformer.class)).build();
 
     @BeforeEach
-    public void setupTest() throws IOException {
+    void setupTest() throws IOException {
 
         cjseSimulatorTestUtil = new CjseSimulatorTestUtil(wireMockRule.baseUrl());
         cjseSimulatorTestUtil.deleteFiles();
@@ -57,12 +57,12 @@ public class CjseGetMessageByCorrelationIdResponseTransformerTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         cjseSimulatorTestUtil.deleteFiles();
     }
 
     @Test
-    public void givenValidCorrelationIdInAnUnescapedXmlStringTheSimulatorShouldReturnTheFileContainingIt() throws DatatypeConfigurationException, MalformedURLException {
+    void givenValidCorrelationIdInAnUnescapedXmlStringTheSimulatorShouldReturnTheFileContainingIt() throws DatatypeConfigurationException, MalformedURLException {
 
         createUnescapedXmlMessage();
         final RestClient restClient = new RestClient();
@@ -78,7 +78,7 @@ public class CjseGetMessageByCorrelationIdResponseTransformerTest {
     }
 
     @Test
-    public void givenValidCorrelationIdInAnEscapedXmlStringTheSimulatorShouldReturnTheFileContainingIt() throws DatatypeConfigurationException, MalformedURLException {
+    void givenValidCorrelationIdInAnEscapedXmlStringTheSimulatorShouldReturnTheFileContainingIt() throws DatatypeConfigurationException, MalformedURLException {
 
         createEscapedXmlMessage();
         final RestClient restClient = new RestClient();

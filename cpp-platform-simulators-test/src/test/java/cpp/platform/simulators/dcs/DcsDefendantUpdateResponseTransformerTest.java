@@ -1,17 +1,5 @@
 package cpp.platform.simulators.dcs;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static java.util.UUID.randomUUID;
-import static jakarta.json.Json.createReader;
-import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
-import static org.hamcrest.CoreMatchers.containsString;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static uk.gov.justice.dcs.tramsformer.DcsDefendantUpdateResponseTransformer.DCS_DEFENDANT_UPDATE_RESPONSE_TRANSFORMER;
-
 import uk.gov.hmcts.dcs.openapi.model.Defendant;
 import uk.gov.hmcts.dcs.openapi.model.DefendantOrganisation;
 import uk.gov.hmcts.dcs.openapi.model.DefendantPerson;
@@ -32,17 +20,29 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class DcsDefendantUpdateResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createReader;
+import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
+import static org.hamcrest.CoreMatchers.containsString;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static uk.gov.justice.dcs.tramsformer.DcsDefendantUpdateResponseTransformer.DCS_DEFENDANT_UPDATE_RESPONSE_TRANSFORMER;
+
+class DcsDefendantUpdateResponseTransformerTest {
 
     public static final String PROBLEM = "PROBLEM";
     private static final String DCS_OUTBOUND_DEFENDANT_UPDATE = "/CP/dcs-outbound/v1/case/([^/]+)/defendant/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(DcsDefendantUpdateResponseTransformer.class)).build();
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(DcsDefendantUpdateResponseTransformer.class)).build();
     private String caseUrn;
 
     @BeforeEach
-    public void setupTest() {
+    void setupTest() {
 
         caseUrn = randomAlphanumeric(8);
         wireMockRule.stubFor(post(urlPathMatching(DCS_OUTBOUND_DEFENDANT_UPDATE))
@@ -52,7 +52,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnValidResponseForDefendantUpdateRequest() throws JsonProcessingException {
+    void shouldReturnValidResponseForDefendantUpdateRequest() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         UpdateDefendantDetailsRequest updateDefendantDetailsRequest = buildRequest();
@@ -64,7 +64,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnBadRequestResponseForInvalidPayload() {
+    void shouldReturnBadRequestResponseForInvalidPayload() {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         final Response response = ResteasyClientBuilderFactory.clientBuilder().build().target(endpointAddress).request(MediaType.APPLICATION_JSON).post(Entity.json("This payload is invalid"));
@@ -75,7 +75,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForBadRequest() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForBadRequest() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         DefendantPerson defendantPerson = new DefendantPerson();
@@ -96,7 +96,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForInvalidServerError() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForInvalidServerError() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         DefendantPerson defendantPerson = new DefendantPerson();
@@ -117,7 +117,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForCaseDeletedError() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForCaseDeletedError() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         DefendantPerson defendantPerson = new DefendantPerson();
@@ -137,7 +137,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForCaseSplitMergedError() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForCaseSplitMergedError() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         DefendantPerson defendantPerson = new DefendantPerson();
@@ -157,7 +157,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForCaseNotFound() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForCaseNotFound() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         DefendantOrganisation defendantOrganisation = new DefendantOrganisation();
@@ -176,7 +176,7 @@ public class DcsDefendantUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForAnyError() throws JsonProcessingException {
+    void shouldReturnErrorResponseForValidDefendantUpdatedRequest_ForAnyError() throws JsonProcessingException {
         String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/defendant/%s", caseUrn, randomUUID());
 
         DefendantOrganisation defendantOrganisation = new DefendantOrganisation();

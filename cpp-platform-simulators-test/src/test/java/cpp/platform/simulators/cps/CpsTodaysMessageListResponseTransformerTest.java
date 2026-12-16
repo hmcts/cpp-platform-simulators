@@ -1,20 +1,5 @@
 package cpp.platform.simulators.cps;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static com.google.common.base.Splitter.on;
-import static cpp.platform.simulators.util.FileUtil.deleteFiles;
-import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.hasSize;
-import static uk.gov.justice.cps.CpsTodaysMessageListResponseTransformer.CPS_TODAYS_MESSAGE_LIST_RESPONSE_TRANSFORMER;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DATE_FORMAT;
-import static uk.gov.justice.util.FileUtil.createFile;
-
 import uk.gov.justice.cps.CpsTodaysMessageListResponseTransformer;
 import uk.gov.justice.services.test.utils.core.rest.RestClient;
 import uk.gov.justice.util.FileUtil;
@@ -41,16 +26,31 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.api.Test;
 
-public class CpsTodaysMessageListResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static com.google.common.base.Splitter.on;
+import static cpp.platform.simulators.util.FileUtil.deleteFiles;
+import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.hasSize;
+import static uk.gov.justice.cps.CpsTodaysMessageListResponseTransformer.CPS_TODAYS_MESSAGE_LIST_RESPONSE_TRANSFORMER;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DATE_FORMAT;
+import static uk.gov.justice.util.FileUtil.createFile;
+
+class CpsTodaysMessageListResponseTransformerTest {
 
     private static final String CPS_GET_FILE_LIST_FOR_TODAY = "/cps/message-list";
 
 
     @RegisterExtension
-    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(CpsTodaysMessageListResponseTransformer.class)).build();
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(CpsTodaysMessageListResponseTransformer.class)).build();
 
     @BeforeEach
-    public void setupTest() throws IOException {
+    void setupTest() throws IOException {
 
         deleteFiles(CPS_DIR);
         wireMockRule.stubFor(get(urlPathEqualTo(CPS_GET_FILE_LIST_FOR_TODAY))
@@ -60,12 +60,12 @@ public class CpsTodaysMessageListResponseTransformerTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         deleteFiles(CPS_DIR);
     }
 
     @Test
-    public void shouldRetrieveFilesDateStampedForToday() {
+    void shouldRetrieveFilesDateStampedForToday() {
         final String dateToday = new SimpleDateFormat(TWIF_DATE_FORMAT).format(new Date());
         final String dateYesterday = new SimpleDateFormat(TWIF_DATE_FORMAT).format(Date.from(ZonedDateTime.now().minusDays(1).toInstant()));
         final String dateTomorrow = new SimpleDateFormat(TWIF_DATE_FORMAT).format(Date.from(ZonedDateTime.now().plusDays(1).toInstant()));
