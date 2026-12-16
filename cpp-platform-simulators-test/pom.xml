@@ -16,6 +16,21 @@
     <build>
         <plugins>
             <plugin>
+                <!-- The transformers live in cpp-platform-simulators-extensions, which has no tests of its own;
+                     the tests here exercise them. Aggregate the coverage so Sonar can attribute it to that module. -->
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>report-aggregate</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report-aggregate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.apache.cxf</groupId>
                 <artifactId>cxf-codegen-plugin</artifactId>
                 <version>${cxf.version}</version>

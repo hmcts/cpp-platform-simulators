@@ -27,6 +27,9 @@
              4.x is the Jakarta (jakarta.xml.ws) line; 3.x is javax. -->
         <cxf.version>4.1.9</cxf.version>
         <api.dcs.schema.pojo.version>0.9.3</api.dcs.schema.pojo.version>
+        <!-- Each module's own report, plus the aggregate from cpp-platform-simulators-test, which holds the
+             coverage of the extensions module's transformers -->
+        <sonar.coverage.jacoco.xmlReportPaths>${project.build.directory}/site/jacoco/jacoco.xml,${project.basedir}/../cpp-platform-simulators-test/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
     <build>
