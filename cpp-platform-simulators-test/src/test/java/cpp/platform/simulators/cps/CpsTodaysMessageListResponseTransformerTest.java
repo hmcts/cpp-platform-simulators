@@ -25,32 +25,31 @@ import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.List;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.Response;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import com.google.common.base.Splitter;
 import com.google.common.io.Files;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.hamcrest.CoreMatchers;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.Matchers;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 
 public class CpsTodaysMessageListResponseTransformerTest {
 
     private static final String CPS_GET_FILE_LIST_FOR_TODAY = "/cps/message-list";
 
-    private static final String ENDPOINT = "http://localhost:8888" + CPS_GET_FILE_LIST_FOR_TODAY;
 
-    @Rule
-    public WireMockRule wireMockRule = new WireMockRule(options().port(8888).extensions(CpsTodaysMessageListResponseTransformer.class));
+    @RegisterExtension
+    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(CpsTodaysMessageListResponseTransformer.class)).build();
 
-    @Before
+    @BeforeEach
     public void setupTest() throws IOException {
 
         deleteFiles(CPS_DIR);
@@ -60,7 +59,7 @@ public class CpsTodaysMessageListResponseTransformerTest {
                 ));
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws IOException {
         deleteFiles(CPS_DIR);
     }
@@ -75,7 +74,7 @@ public class CpsTodaysMessageListResponseTransformerTest {
         createFilesFor(dateYesterday, 3);
         createFilesFor(dateTomorrow, 1);
 
-        final Response response = new RestClient().query(ENDPOINT, "text/xml", new MultivaluedHashMap<>());
+        final Response response = new RestClient().query(endpoint(), "text/xml", new MultivaluedHashMap<>());
         assertThat(response.getStatus(), CoreMatchers.is(200));
         final String entity = response.readEntity(String.class);
         final List<String> split = on(" ").trimResults().omitEmptyStrings().splitToList(entity);
@@ -89,5 +88,9 @@ public class CpsTodaysMessageListResponseTransformerTest {
             createFile(CPS_DIR, filename, samplePayload);
         }
 
+    }
+
+    private String endpoint() {
+        return wireMockRule.baseUrl() + CPS_GET_FILE_LIST_FOR_TODAY;
     }
 }

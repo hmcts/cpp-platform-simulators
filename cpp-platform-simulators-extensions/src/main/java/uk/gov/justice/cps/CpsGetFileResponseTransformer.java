@@ -1,7 +1,7 @@
 package uk.gov.justice.cps;
 
 import static java.util.Base64.getEncoder;
-import static javax.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createObjectBuilder;
 import static uk.gov.justice.util.UrlUtil.getFileNameFromUrl;
 
 import uk.gov.justice.twiff.transformer.util.GlobalConstants;

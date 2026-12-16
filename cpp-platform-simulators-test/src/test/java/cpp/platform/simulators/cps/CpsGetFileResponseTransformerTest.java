@@ -31,28 +31,27 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.Response;
 
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.apache.commons.io.FileUtils;
 import org.hamcrest.CoreMatchers;
 import org.jgroups.util.Base64;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 
 public class CpsGetFileResponseTransformerTest {
 
     private static final String CPS_GET_FILE_RESPONSE = "/cps/message-file/%s";
 
-    private static final String ENDPOINT = "http://localhost:8888" + CPS_GET_FILE_RESPONSE;
 
-    @Rule
-    public WireMockRule wireMockRule = new WireMockRule(options().port(8888).extensions(CpsGetFileResponseTransformer.class));
+    @RegisterExtension
+    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(CpsGetFileResponseTransformer.class)).build();
 
-    @Before
+    @BeforeEach
     public void setupTest() throws IOException {
 
         deleteFiles(CPS_DIR);
@@ -62,7 +61,7 @@ public class CpsGetFileResponseTransformerTest {
                 ));
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws IOException {
         deleteFiles(CPS_DIR);
     }
@@ -74,7 +73,7 @@ public class CpsGetFileResponseTransformerTest {
         final String textPayload = randomAlphanumeric(500);
         final String filename = createFile(dateToday, textPayload);
 
-        final String url = String.format(ENDPOINT, filename);
+        final String url = String.format(endpoint(), filename);
         final Response response = new RestClient().query(url, "text/xml", new MultivaluedHashMap<>());
         assertThat(response.getStatus(), CoreMatchers.is(200));
         final String responsePayload = response.readEntity(String.class);
@@ -88,7 +87,7 @@ public class CpsGetFileResponseTransformerTest {
         final File file = new File("src/test/resources/sample/sample.pdf");
         final String filename = createFile(dateToday, FileUtils.openInputStream(file));
 
-        final String url = String.format(ENDPOINT, filename);
+        final String url = String.format(endpoint(), filename);
         final Response response = new RestClient().query(url, "text/xml", new MultivaluedHashMap<>());
         assertThat(response.getStatus(), CoreMatchers.is(200));
         final String responsePayload = response.readEntity(String.class);
@@ -105,5 +104,9 @@ public class CpsGetFileResponseTransformerTest {
         final String filename = datePrefix + "_" + randomAlphanumeric(10) + "_binary.pdf";
         FileUtil.createFile(CPS_DIR, filename, binaryPayload);
         return filename;
+    }
+
+    private String endpoint() {
+        return wireMockRule.baseUrl() + CPS_GET_FILE_RESPONSE;
     }
 }

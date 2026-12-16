@@ -6,27 +6,27 @@ import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static org.hamcrest.core.StringContains.containsString;
-import static org.junit.Assert.assertThat;
-import static org.junit.Assert.assertNotNull;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static uk.gov.justice.darts.transformer.DartsServiceContextRegistryResponseTransformer.DARTS_SERVICE_CONTEXT_REGISTRY_RESPONSE_TRANSFORMER;
 import uk.gov.justice.darts.transformer.DartsServiceContextRegistryResponseTransformer;
 import uk.gov.justice.services.test.utils.core.rest.RestClient;
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.Response;
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.Response;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.hamcrest.Matchers;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 
 public class DartsServiceContextRegistryResponseTransformerTest {
 
-    @Rule
-    public WireMockRule wireMockRule = new WireMockRule(options()
-            .port(8888)
-            .extensions(DartsServiceContextRegistryResponseTransformer.class));
+    @RegisterExtension
+    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options()
+            .dynamicPort()
+            .extensions(DartsServiceContextRegistryResponseTransformer.class)).build();
 
-    @Before
+    @BeforeEach
     public void setupTest() {
 
         wireMockRule.stubFor(post(urlPathEqualTo("/ContextRegistry"))
@@ -42,7 +42,7 @@ public class DartsServiceContextRegistryResponseTransformerTest {
     @Test
     public void shouldRegister() {
         final RestClient restClient = new RestClient();
-        String endpointAddress = "http://localhost:8888/ContextRegistry";
+        String endpointAddress = wireMockRule.baseUrl() + "/ContextRegistry";
         Response response = restClient.postCommand(endpointAddress, "text/xml",
                 "", new MultivaluedHashMap<>());
         assertNotNull(response);
@@ -52,7 +52,7 @@ public class DartsServiceContextRegistryResponseTransformerTest {
     @Test
     public void shouldReturnWsdl() {
         final RestClient restClient = new RestClient();
-        String endpointAddress = "http://localhost:8888/ContextRegistry_WSDL";
+        String endpointAddress = wireMockRule.baseUrl() + "/ContextRegistry_WSDL";
         Response response = restClient.query(endpointAddress, "text/xml", new MultivaluedHashMap<>());
         assertNotNull(response);
         assertThat(response.readEntity(String.class), Matchers.containsString("http://services.rt.fs.documentum.emc.com"));

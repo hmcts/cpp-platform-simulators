@@ -1,6 +1,6 @@
 package cpp.platform.simulators;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class PreventBuildFailureTest {
 

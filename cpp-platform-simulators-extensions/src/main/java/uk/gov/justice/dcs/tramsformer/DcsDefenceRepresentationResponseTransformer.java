@@ -1,10 +1,10 @@
 package uk.gov.justice.dcs.tramsformer;
 
-import static javax.json.Json.createObjectBuilder;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.apache.commons.lang3.StringUtils.SPACE;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
-import static org.apache.http.protocol.HTTP.CONTENT_TYPE;
+import static jakarta.ws.rs.core.HttpHeaders.CONTENT_TYPE;
 import static uk.gov.justice.dcs.tramsformer.DcsHelper.buildScenarioFailureResponse;
 import static uk.gov.justice.dcs.tramsformer.DcsHelper.getErrorCodeList;
 

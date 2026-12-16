@@ -17,32 +17,33 @@ import uk.gov.justice.services.test.utils.core.rest.RestClient;
 import java.io.IOException;
 import java.net.MalformedURLException;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.Response;
 import javax.xml.datatype.DatatypeConfigurationException;
 
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import cpp.platform.simulators.cjse.util.CjseSimulatorTestUtil;
 import org.apache.commons.text.StringEscapeUtils;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 
 public class CjseGetMessageByCorrelationIdResponseTransformerTest {
 
     private CjseSimulatorTestUtil cjseSimulatorTestUtil;
 
-    @Rule
-    public WireMockRule wireMockRule = new WireMockRule(options()
-            .port(8888)
-            .extensions(CjseMessageReceivedResponseTransformer.class, CjseGetMessageByCorrelationIdResponseTransformer.class));
+    @RegisterExtension
+    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options()
+            .dynamicPort()
+            .http2PlainDisabled(true)
+            .extensions(CjseMessageReceivedResponseTransformer.class, CjseGetMessageByCorrelationIdResponseTransformer.class)).build();
 
-    @Before
+    @BeforeEach
     public void setupTest() throws IOException {
 
-        cjseSimulatorTestUtil = new CjseSimulatorTestUtil();
+        cjseSimulatorTestUtil = new CjseSimulatorTestUtil(wireMockRule.baseUrl());
         cjseSimulatorTestUtil.deleteFiles();
         wireMockRule.stubFor(post(urlPathEqualTo("/CJSE/message"))
                 .willReturn(aResponse()
@@ -55,7 +56,7 @@ public class CjseGetMessageByCorrelationIdResponseTransformerTest {
                 ));
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws IOException {
         cjseSimulatorTestUtil.deleteFiles();
     }
@@ -67,12 +68,12 @@ public class CjseGetMessageByCorrelationIdResponseTransformerTest {
         final RestClient restClient = new RestClient();
         String endpointAddress = getAbsoluteUrl("REQLUEST_AID");
         Response response = restClient.query(endpointAddress, "text/xml", new MultivaluedHashMap<>());
-        Assert.assertNotNull(response);
+        Assertions.assertNotNull(response);
         final String entity = response.readEntity(String.class);
-        Assert.assertNotNull(entity);
+        Assertions.assertNotNull(entity);
         String unescapeXml = StringEscapeUtils.unescapeXml(entity);
         unescapeXml = StringEscapeUtils.unescapeXml(unescapeXml);
-        Assert.assertTrue(unescapeXml.contains("<CorrelationID>REQLUEST_AID</CorrelationID>"));
+        Assertions.assertTrue(unescapeXml.contains("<CorrelationID>REQLUEST_AID</CorrelationID>"));
 
     }
 
@@ -83,12 +84,12 @@ public class CjseGetMessageByCorrelationIdResponseTransformerTest {
         final RestClient restClient = new RestClient();
         String endpointAddress = getAbsoluteUrl("REQLUEST_AID");
         Response response = restClient.query(endpointAddress, "text/xml", new MultivaluedHashMap<>());
-        Assert.assertNotNull(response);
+        Assertions.assertNotNull(response);
         final String entity = response.readEntity(String.class);
-        Assert.assertNotNull(entity);
+        Assertions.assertNotNull(entity);
         String unescapeXml = StringEscapeUtils.unescapeXml(entity);
         unescapeXml = StringEscapeUtils.unescapeXml(unescapeXml);
-        Assert.assertTrue(unescapeXml.contains("<CorrelationID>REQLUEST_AID</CorrelationID>"));
+        Assertions.assertTrue(unescapeXml.contains("<CorrelationID>REQLUEST_AID</CorrelationID>"));
 
     }
 
@@ -97,9 +98,9 @@ public class CjseGetMessageByCorrelationIdResponseTransformerTest {
         CJSEPort cjsePort = cjseSimulatorTestUtil.getWebServicePort();
         SubmitRequest submitRequest = cjseSimulatorTestUtil.createSoapRequest("REQUST_ID", TestData.XML_MESSAGE_ESCAPED);
         final SubmitResponse submitResponse = cjsePort.submit(submitRequest);
-        Assert.assertNotNull(submitResponse);
-        Assert.assertEquals(1, submitResponse.getResponseCode());
-        Assert.assertEquals("SUCCESS", submitResponse.getResponseText());
+        Assertions.assertNotNull(submitResponse);
+        Assertions.assertEquals(1, submitResponse.getResponseCode());
+        Assertions.assertEquals("SUCCESS", submitResponse.getResponseText());
     }
 
     private String getAbsoluteUrl(final String correlationId) {
@@ -112,9 +113,9 @@ public class CjseGetMessageByCorrelationIdResponseTransformerTest {
         CJSEPort cjsePort = cjseSimulatorTestUtil.getWebServicePort();
         SubmitRequest submitRequest = cjseSimulatorTestUtil.createSoapRequest("2e372980-0c17-4f20-8591-c84e797fa317", TestData.XML_MESSAGE_UNESCAPED);
         final SubmitResponse submitResponse = cjsePort.submit(submitRequest);
-        Assert.assertNotNull(submitResponse);
-        Assert.assertEquals(1, submitResponse.getResponseCode());
-        Assert.assertEquals("SUCCESS", submitResponse.getResponseText());
+        Assertions.assertNotNull(submitResponse);
+        Assertions.assertEquals(1, submitResponse.getResponseCode());
+        Assertions.assertEquals("SUCCESS", submitResponse.getResponseText());
     }
 
 }

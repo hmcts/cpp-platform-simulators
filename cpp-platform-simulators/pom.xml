@@ -3,7 +3,7 @@
     <parent>
         <artifactId>cpp-platform-simulators-parent</artifactId>
         <groupId>uk.gov.justice.services</groupId>
-        <version>17.0.24-SNAPSHOT</version>
+        <version>25.0.24-CHD-2880-SNAPSHOT</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
@@ -17,8 +17,8 @@
 
     <dependencies>
         <dependency>
-            <groupId>javax</groupId>
-            <artifactId>javaee-api</artifactId>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-api</artifactId>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -28,9 +28,43 @@
             <type>jar</type>
         </dependency>
         <dependency>
-            <groupId>com.github.tomakehurst</groupId>
+            <groupId>org.wiremock</groupId>
             <artifactId>wiremock</artifactId>
+            <exclusions>
+                <!-- WildFly provides the Servlet API -->
+                <exclusion>
+                    <groupId>org.eclipse.jetty.toolchain</groupId>
+                    <artifactId>jetty-jakarta-servlet-api</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>default-war</id>
+                        <configuration>
+                            <!-- The parent excludes WEB-INF/web.xml because contexts have none. The simulator
+                                 registers its WireMock servlets and listener in web.xml, so keep it and
+                                 exclude only the parent's jars. -->
+                            <packagingExcludes combine.self="override">WEB-INF/lib/resteasy-core-*.jar,WEB-INF/lib/resteasy-core-spi-*.jar,WEB-INF/lib/resteasy-jackson-provider-*.jar,WEB-INF/lib/resteasy-multipart-provider-*.jar,WEB-INF/lib/resteasy-servlet-initializer-*.jar,WEB-INF/lib/resteasy-jaxb-provider-*.jar,WEB-INF/lib/jakarta.ws.rs-api-*.jar,WEB-INF/lib/spring-webmvc-*.jar</packagingExcludes>
+                            <archive>
+                                <manifestEntries>
+                                    <!-- WireMock 3's Apache HttpClient 5 uses jdk.net.Sockets, which WildFly
+                                         does not expose to deployments by default -->
+                                    <Dependencies>jdk.net</Dependencies>
+                                </manifestEntries>
+                            </archive>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 
 </project>

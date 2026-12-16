@@ -5,8 +5,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static cpp.platform.simulators.util.FileUtil.deleteFiles;
-import static javax.json.Json.createObjectBuilder;
-import static javax.json.Json.createReader;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createReader;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -21,28 +21,28 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.UUID;
 
-import javax.json.JsonObject;
-import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.GenericEntity;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.json.JsonObject;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.GenericEntity;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.apache.commons.io.FileUtils;
 import org.jboss.resteasy.plugins.providers.multipart.MultipartFormDataOutput;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 
 public class DefenseMaterialNotificationSentToCpsResponseTransformerTest {
 
     private static final String CPS_NOTIFICATION_PATH = "/CP/v1/notification/material-notification";
 
-    @Rule
-    public WireMockRule wireMockRule = new WireMockRule(options().port(8888).extensions(DefenseMaterialNotificationSentToCpsResponseTransformer.class));
+    @RegisterExtension
+    public WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(DefenseMaterialNotificationSentToCpsResponseTransformer.class)).build();
 
-    @Before
+    @BeforeEach
     public void setupTest() throws IOException {
 
         deleteFiles(CPS_DIR);
@@ -52,14 +52,14 @@ public class DefenseMaterialNotificationSentToCpsResponseTransformerTest {
                 ));
     }
 
-    @After
+    @AfterEach
     public void tearDown() throws IOException {
         deleteFiles(CPS_DIR);
     }
 
     @Test
     public void shouldReturnValidResponseForMultipartRequest() throws IOException {
-        String endpointAddress = "http://localhost:8888" + CPS_NOTIFICATION_PATH;
+        String endpointAddress = wireMockRule.baseUrl() + CPS_NOTIFICATION_PATH;
 
         MultipartFormDataOutput mdo = new MultipartFormDataOutput();
         mdo.addFormData("Material", FileUtils.openInputStream(new File("src/test/resources/sample/test.txt")),

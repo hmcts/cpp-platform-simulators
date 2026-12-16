@@ -1,9 +1,9 @@
 package uk.gov.justice.dcs.tramsformer;
 
-import static javax.json.Json.createObjectBuilder;
-import static javax.ws.rs.core.MediaType.APPLICATION_JSON;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.apache.commons.lang3.StringUtils.EMPTY;
-import static org.apache.http.protocol.HTTP.CONTENT_TYPE;
+import static jakarta.ws.rs.core.HttpHeaders.CONTENT_TYPE;
 import static uk.gov.justice.dcs.tramsformer.DcsHelper.buildScenarioFailureResponse;
 
 import uk.gov.hmcts.dcs.openapi.model.AddCaseMaterialRequest;
@@ -19,7 +19,6 @@ import com.github.tomakehurst.wiremock.extension.Parameters;
 import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
-import org.apache.http.protocol.HTTP;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

@@ -1,8 +1,8 @@
 package uk.gov.justice.cps;
 
 import static java.util.UUID.randomUUID;
-import static javax.json.Json.createObjectBuilder;
-import static javax.json.Json.createReader;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createReader;
 import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
 import static uk.gov.justice.util.DateUtil.getFormattedDate;
 import static uk.gov.justice.util.FileUtil.createFile;
@@ -12,10 +12,10 @@ import uk.gov.justice.cps.dto.RequestParts;
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 
-import javax.json.JsonObject;
-import javax.mail.BodyPart;
-import javax.mail.internet.MimeMultipart;
-import javax.mail.util.ByteArrayDataSource;
+import jakarta.json.JsonObject;
+import jakarta.mail.BodyPart;
+import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.util.ByteArrayDataSource;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.github.tomakehurst.wiremock.common.FileSource;
