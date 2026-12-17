@@ -1,20 +1,20 @@
 package uk.gov.justice.govuknotify;
 
-import static javax.json.Json.createArrayBuilder;
-import static javax.json.Json.createObjectBuilder;
-import static javax.json.Json.createReader;
-
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 
-import javax.json.JsonObject;
-import javax.json.JsonReader;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonReader;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static jakarta.json.Json.createArrayBuilder;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createReader;
 
 /**
  * Enforces the parts of the real Gov.UK Notify request contract that must be present for a call to be

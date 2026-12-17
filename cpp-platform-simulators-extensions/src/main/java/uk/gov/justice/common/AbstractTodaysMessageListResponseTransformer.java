@@ -1,8 +1,5 @@
 package uk.gov.justice.common;
 
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.FILE_LIST_SEPARATOR;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DATE_FORMAT;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -13,17 +10,20 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 
-public abstract class AbstractTodaysMessageListResponseTransformer extends ResponseDefinitionTransformer {
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.FILE_LIST_SEPARATOR;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DATE_FORMAT;
+
+public abstract class AbstractTodaysMessageListResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     @Override
-    public ResponseDefinition transform(Request request, ResponseDefinition responseDefinition, FileSource files, Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
 
         long currentTime = System.currentTimeMillis();
         final String concatenatedStringOfTodaysFiles = getTodaysFileList();

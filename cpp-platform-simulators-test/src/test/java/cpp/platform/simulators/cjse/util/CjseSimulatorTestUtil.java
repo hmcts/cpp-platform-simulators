@@ -1,10 +1,5 @@
 package cpp.platform.simulators.cjse.util;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.notNullValue;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
-
 import uk.gov.cjse.schemas.endpoint.types.ExecMode;
 import uk.gov.cjse.schemas.endpoint.types.ObjectFactory;
 import uk.gov.cjse.schemas.endpoint.types.SubmitRequest;
@@ -19,19 +14,29 @@ import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 import javax.xml.namespace.QName;
-import javax.xml.ws.Service;
-import javax.xml.ws.soap.SOAPBinding;
+import jakarta.xml.ws.BindingProvider;
+import jakarta.xml.ws.Service;
+import jakarta.xml.ws.soap.SOAPBinding;
 
 import cpp.platform.simulators.util.FileUtil;
 
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.CoreMatchers.notNullValue;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
+
 public class CjseSimulatorTestUtil {
 
-    private static String baseUri = "http://localhost:8888";
+    private final String baseUri;
 
     private static final QName SERVICE_NAME
             = new QName("http://schemas.cjse.gov.uk/endpoint/wsdl/", "CJSEService");
     private static final QName PORT_NAME
             = new QName("http://schemas.cjse.gov.uk/endpoint/wsdl/", "CJSEPort");
+
+    public CjseSimulatorTestUtil(final String baseUri) {
+        this.baseUri = baseUri;
+    }
 
     public CJSEPort getWebServicePort() throws MalformedURLException {
 
@@ -42,7 +47,10 @@ public class CjseSimulatorTestUtil {
         Service service = Service.create(resource, SERVICE_NAME);
         String endpointAddress = baseUri + "/CJSE/message";
         service.addPort(PORT_NAME, SOAPBinding.SOAP11HTTP_BINDING, endpointAddress);
-        return service.getPort(CJSEPort.class);
+        final CJSEPort port = service.getPort(CJSEPort.class);
+        // The WSDL's soap:address is a fixed localhost:8888; point the client at this test's WireMock server
+        ((BindingProvider) port).getRequestContext().put(BindingProvider.ENDPOINT_ADDRESS_PROPERTY, endpointAddress);
+        return port;
     }
 
     public String getBaseUri() {

@@ -1,41 +1,40 @@
 package uk.gov.justice.cps;
 
-import static java.util.UUID.randomUUID;
-import static javax.json.Json.createObjectBuilder;
-import static javax.json.Json.createReader;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
-import static uk.gov.justice.util.DateUtil.getFormattedDate;
-import static uk.gov.justice.util.FileUtil.createFile;
-
 import uk.gov.justice.cps.dto.RequestParts;
 
 import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 
-import javax.json.JsonObject;
-import javax.mail.BodyPart;
-import javax.mail.internet.MimeMultipart;
-import javax.mail.util.ByteArrayDataSource;
+import jakarta.json.JsonObject;
+import jakarta.mail.BodyPart;
+import jakarta.mail.internet.MimeMultipart;
+import jakarta.mail.util.ByteArrayDataSource;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ApplicationResultNotificationSentToCpsResponseTransformer extends ResponseDefinitionTransformer {
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createObjectBuilder;
+import static jakarta.json.Json.createReader;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
+import static uk.gov.justice.util.DateUtil.getFormattedDate;
+import static uk.gov.justice.util.FileUtil.createFile;
+
+public class ApplicationResultNotificationSentToCpsResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     public static final Logger LOGGER = LoggerFactory.getLogger(ApplicationResultNotificationSentToCpsResponseTransformer.class);
 
     public static final String APPLICATION_RESULT_NOTIFICATION_SENT_TO_CPS_RESPONSE_TRANSFORMER = "application-result-notification-sent-to-cps-response-transformer";
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
 
         processRequestPayload(request);
         return buildResponse();

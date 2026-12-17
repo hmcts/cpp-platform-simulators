@@ -1,13 +1,13 @@
 package cpp.platform.simulators.util;
 
-import static java.nio.charset.StandardCharsets.UTF_8;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 /**
  * Minimal HTTP client for simulator transformer tests — issues a real request against the local

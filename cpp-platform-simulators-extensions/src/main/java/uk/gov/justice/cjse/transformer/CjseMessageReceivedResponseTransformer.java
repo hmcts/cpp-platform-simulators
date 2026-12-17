@@ -1,10 +1,5 @@
 package uk.gov.justice.cjse.transformer;
 
-import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.getUrn;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
-import static uk.gov.justice.util.DateUtil.getFormattedDate;
-import static uk.gov.justice.util.FileUtil.createFile;
-
 import uk.gov.justice.cjse.transformer.util.CjseTransformersUtil;
 import uk.gov.justice.twiff.transformer.util.ResponseMessage;
 
@@ -12,15 +7,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class CjseMessageReceivedResponseTransformer extends ResponseDefinitionTransformer {
+import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.getUrn;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
+import static uk.gov.justice.util.DateUtil.getFormattedDate;
+import static uk.gov.justice.util.FileUtil.createFile;
+
+public class CjseMessageReceivedResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     final static Logger logger = LoggerFactory.getLogger(CjseMessageReceivedResponseTransformer.class);
 
@@ -28,8 +27,8 @@ public class CjseMessageReceivedResponseTransformer extends ResponseDefinitionTr
     private static final String PATTERN_STRING_TO_EXTRACT_REQUEST_ID = "<(.*)RequestID>(.*?)<(.*)RequestID>";
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
         long currentTime = System.currentTimeMillis();
         logger.info("Message received : {} ", request.getBodyAsString());
         final ResponseDefinition responseDefinitionSuccess;

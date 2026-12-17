@@ -1,44 +1,44 @@
 package cpp.platform.simulators.dcs;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-import static java.util.UUID.randomUUID;
-import static javax.json.Json.createReader;
-import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static uk.gov.justice.dcs.tramsformer.DcsMaterialUpdateResponseTransformer.DCS_MATERIAL_UPDATE_RESPONSE_TRANSFORMER;
-
 import uk.gov.hmcts.dcs.openapi.model.AddCaseMaterialRequest;
 import uk.gov.justice.dcs.tramsformer.DcsMaterialUpdateResponseTransformer;
 import uk.gov.justice.services.test.utils.core.rest.ResteasyClientBuilderFactory;
 
 import java.io.StringReader;
 
-import javax.json.JsonObject;
-import javax.ws.rs.client.Entity;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.Response;
+import jakarta.json.JsonObject;
+import jakarta.ws.rs.client.Entity;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 
-public class DcsMaterialUpdateResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createReader;
+import static org.apache.commons.lang3.RandomStringUtils.randomAlphanumeric;
+import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static uk.gov.justice.dcs.tramsformer.DcsMaterialUpdateResponseTransformer.DCS_MATERIAL_UPDATE_RESPONSE_TRANSFORMER;
+
+class DcsMaterialUpdateResponseTransformerTest {
 
     private static final String DCS_OUTBOUND_MATERIAL_UPDATE = "/CP/dcs-outbound/v1/case/([^/]+)/material";
 
-    @Rule
-    public WireMockRule wireMockRule = new WireMockRule(options().port(8888).extensions(DcsMaterialUpdateResponseTransformer.class));
+    @RegisterExtension
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options().dynamicPort().extensions(DcsMaterialUpdateResponseTransformer.class)).build();
     private String caseUrn;
 
-    @Before
-    public void setupTest() {
+    @BeforeEach
+    void setupTest() {
 
         caseUrn = randomAlphanumeric(8);
         wireMockRule.stubFor(post(urlPathMatching(DCS_OUTBOUND_MATERIAL_UPDATE))
@@ -48,8 +48,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnValidResponseForMaterialUpdateRequest() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnValidResponseForMaterialUpdateRequest() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequest();
 
@@ -60,8 +60,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnBadRequestResponseForInvalidPayload() {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnBadRequestResponseForInvalidPayload() {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         final Response response = ResteasyClientBuilderFactory.clientBuilder().build().target(endpointAddress).request(MediaType.APPLICATION_JSON).post(Entity.json("This payload is invalid"));
         assertThat(response.getStatus(), is(400));
@@ -71,8 +71,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForBadRequest() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForBadRequest() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Exhibits");
 
@@ -86,8 +86,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
         assertThat(responseObject.containsKey("errorCode"), is(false));
     }
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForCaseDeleted() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForCaseDeleted() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Sentence");
 
@@ -101,8 +101,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
         assertThat(responseObject.containsKey("errorCode"), is(true));
     }
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForCaseSplitMerged() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForCaseSplitMerged() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Representation");
 
@@ -117,8 +117,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForInvalidServerError() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForInvalidServerError() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Transcripts ABE interviews");
 
@@ -133,8 +133,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForCaseNotFound() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForCaseNotFound() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Witness Statements");
 
@@ -149,8 +149,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForDocumentNotUploaded() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForDocumentNotUploaded() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Indictment");
 
@@ -165,8 +165,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForDocumentContainsVirus() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForDocumentContainsVirus() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Key witness Statements");
 
@@ -181,8 +181,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForMaterialNotAccepted() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForMaterialNotAccepted() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Case Summary");
 
@@ -197,8 +197,8 @@ public class DcsMaterialUpdateResponseTransformerTest {
     }
 
     @Test
-    public void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForDefendantNotFound() throws JsonProcessingException {
-        String endpointAddress = String.format("http://localhost:8888" + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
+    void shouldReturnErrorResponseForValidMaterialUpdateRequest_ForDefendantNotFound() throws JsonProcessingException {
+        String endpointAddress = String.format(wireMockRule.baseUrl() + "/CP/dcs-outbound/v1/case/%s/material", caseUrn);
 
         AddCaseMaterialRequest addCaseMaterialRequest = buildRequestForScenarioError("Trial Documents");
 

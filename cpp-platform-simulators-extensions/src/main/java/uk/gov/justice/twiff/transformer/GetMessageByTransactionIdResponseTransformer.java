@@ -1,25 +1,24 @@
 package uk.gov.justice.twiff.transformer;
 
-import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.extractValue;
-import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.getFileContentAsString;
-import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.getLatestFileMatchingPredicate;
-import static uk.gov.justice.twiff.transformer.util.TwifTransformersUtil.getTransactionId;
-
 import java.nio.file.Path;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.extractValue;
+import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.getFileContentAsString;
+import static uk.gov.justice.cjse.transformer.util.CjseTransformersUtil.getLatestFileMatchingPredicate;
+import static uk.gov.justice.twiff.transformer.util.TwifTransformersUtil.getTransactionId;
 
-public class GetMessageByTransactionIdResponseTransformer extends ResponseDefinitionTransformer {
+
+public class GetMessageByTransactionIdResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     final static Logger LOGGER = LoggerFactory.getLogger(GetMessageByTransactionIdResponseTransformer.class);
     public static final String GET_MESSAGE_BY_TRANSACTION_ID_RESPONSE_TRANSFORMER = "get-message-by-transaction-id-response-transformer";
@@ -27,7 +26,8 @@ public class GetMessageByTransactionIdResponseTransformer extends ResponseDefini
 
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition, final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
         long currentTime = System.currentTimeMillis();
         LOGGER.info("Request received to get message : {}", request.getUrl());
         String transactionId = extractTransactionId(request.getUrl());

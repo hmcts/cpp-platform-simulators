@@ -1,8 +1,5 @@
 package uk.gov.justice.twiff.transformer.util;
 
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DATE_FORMAT;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +18,9 @@ import java.util.stream.Collectors;
 import org.apache.commons.text.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CJSE_DIR;
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DATE_FORMAT;
 
 public class TwifTransformersUtil {
 

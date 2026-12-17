@@ -1,26 +1,25 @@
 package uk.gov.justice.govuknotify;
 
-import static java.util.Arrays.asList;
-import static java.util.UUID.randomUUID;
-import static javax.json.Json.createObjectBuilder;
-
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.json.JsonObject;
-import javax.json.JsonValue;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonValue;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static java.util.Arrays.asList;
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createObjectBuilder;
 
 /**
  * Simulates {@code POST /v2/notifications/letter} for a precompiled (PDF) letter on the Gov.UK Notify API —
@@ -48,7 +47,7 @@ import org.slf4j.LoggerFactory;
  * <p>Template (non-precompiled) letters are not simulated: a request without {@code content} is refused as
  * real Gov.UK Notify refuses a precompiled letter without it.
  */
-public class GovUkNotifySendPrecompiledLetterResponseTransformer extends ResponseDefinitionTransformer {
+public class GovUkNotifySendPrecompiledLetterResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     public static final String GOV_UK_NOTIFY_SEND_PRECOMPILED_LETTER_RESPONSE_TRANSFORMER =
             "gov-uk-notify-send-precompiled-letter-response-transformer";
@@ -69,8 +68,8 @@ public class GovUkNotifySendPrecompiledLetterResponseTransformer extends Respons
     private static final Pattern OUTCOME_MARKER = Pattern.compile("simulator\\.notify:([a-z-]+)");
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
         final ResponseDefinition authError = GovUkNotifyContract.authError(request);
         if (authError != null) {
             LOGGER.info("Gov.UK Notify simulator: rejecting letter with 403 (missing/invalid Authorization Bearer token)");

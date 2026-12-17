@@ -1,12 +1,5 @@
 package cpp.platform.simulators.cjse;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.post;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
-
 import uk.gov.cjse.schemas.endpoint.types.SubmitRequest;
 import uk.gov.cjse.schemas.endpoint.types.SubmitResponse;
 import uk.gov.cjse.schemas.endpoint.wsdl.CJSEPort;
@@ -17,30 +10,38 @@ import uk.gov.justice.services.test.utils.core.rest.RestClient;
 import java.io.IOException;
 import java.net.MalformedURLException;
 
-import javax.ws.rs.core.MultivaluedHashMap;
-import javax.ws.rs.core.Response;
+import jakarta.ws.rs.core.MultivaluedHashMap;
+import jakarta.ws.rs.core.Response;
 import javax.xml.datatype.DatatypeConfigurationException;
 
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import cpp.platform.simulators.cjse.util.CjseSimulatorTestUtil;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.api.Test;
 
-public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
+import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+import static com.github.tomakehurst.wiremock.client.WireMock.get;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+
+class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
 
     private CjseSimulatorTestUtil cjseSimulatorTestUtil;
 
-    @Rule
-    public WireMockRule wireMockRule = new WireMockRule(options()
-            .port(8888)
-            .extensions(CjseMessageReceivedResponseTransformer.class, CjseGetMessageByUrnAndFamilyNameResponseTransformer.class));
+    @RegisterExtension
+    WireMockExtension wireMockRule = WireMockExtension.newInstance().options(options()
+            .dynamicPort()
+            .http2PlainDisabled(true)
+            .extensions(CjseMessageReceivedResponseTransformer.class, CjseGetMessageByUrnAndFamilyNameResponseTransformer.class)).build();
 
-    @Before
-    public void setupTest() throws IOException {
-        cjseSimulatorTestUtil = new CjseSimulatorTestUtil();
+    @BeforeEach
+    void setupTest() throws IOException {
+        cjseSimulatorTestUtil = new CjseSimulatorTestUtil(wireMockRule.baseUrl());
         cjseSimulatorTestUtil.deleteFiles();
         wireMockRule.stubFor(post(urlPathEqualTo("/CJSE/message"))
                 .willReturn(aResponse()
@@ -53,42 +54,42 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
                 ));
     }
 
-    @After
-    public void tearDown() throws IOException {
+    @AfterEach
+    void tearDown() throws IOException {
         cjseSimulatorTestUtil.deleteFiles();
     }
 
     @Test
-    public void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_1() throws DatatypeConfigurationException, MalformedURLException {
+    void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_1() throws DatatypeConfigurationException, MalformedURLException {
 
         createFileWithId13Urn4321AndFamilyNameHurley();
         final RestClient restClient = new RestClient();
         String endpointAddress = getAbsoluteUrl("4321", "Hurley");
         Response response = restClient.query(endpointAddress, "text/xml", new MultivaluedHashMap<>());
-        Assert.assertNotNull(response);
+        Assertions.assertNotNull(response);
         final String entity = response.readEntity(String.class);
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity.contains("4321"));
-        Assert.assertTrue(entity.contains("Hurley"));
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity.contains("4321"));
+        Assertions.assertTrue(entity.contains("Hurley"));
     }
 
 
     @Test
-    public void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_2() throws DatatypeConfigurationException, MalformedURLException {
+    void givenValidUrnAndFamilyNameThenCorrectFileWithThoseValuesShouldReturn_test_2() throws DatatypeConfigurationException, MalformedURLException {
 
         createFileWithId14Urn42TK1000218AndFamilyNamePaul();
         final RestClient restClient = new RestClient();
         String endpointAddress = getAbsoluteUrl("42TK1000218", "Paul");
         Response response = restClient.query(endpointAddress, "text/xml", new MultivaluedHashMap<>());
-        Assert.assertNotNull(response);
+        Assertions.assertNotNull(response);
         final String entity = response.readEntity(String.class);
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity.contains("42TK1000218"));
-        Assert.assertTrue(entity.contains("PAUL"));
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity.contains("42TK1000218"));
+        Assertions.assertTrue(entity.contains("PAUL"));
     }
 
     @Test
-    public void givenMultipleFilesWithSameUrnAndFamilyNameThenLatestFileWithThoseValuesShouldReturn()
+    void givenMultipleFilesWithSameUrnAndFamilyNameThenLatestFileWithThoseValuesShouldReturn()
             throws DatatypeConfigurationException, MalformedURLException, InterruptedException {
 
         createFileWithId11Urn1234AndFamilyNameSmith();
@@ -97,12 +98,12 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
         final RestClient restClient = new RestClient();
         String endpointAddress = getAbsoluteUrl("1234", "Smith");
         Response response = restClient.query(endpointAddress, "text/xml", new MultivaluedHashMap<>());
-        Assert.assertNotNull(response);
+        Assertions.assertNotNull(response);
         final String entity = response.readEntity(String.class);
-        Assert.assertNotNull(entity);
-        Assert.assertTrue(entity.contains("1234"));
-        Assert.assertTrue(entity.contains("SMITH"));
-        Assert.assertTrue(entity.contains("<RequestID>12</RequestID>"));
+        Assertions.assertNotNull(entity);
+        Assertions.assertTrue(entity.contains("1234"));
+        Assertions.assertTrue(entity.contains("SMITH"));
+        Assertions.assertTrue(entity.contains("<RequestID>12</RequestID>"));
     }
 
     private void createFileWithId14Urn42TK1000218AndFamilyNamePaul() throws DatatypeConfigurationException, MalformedURLException {
@@ -110,9 +111,9 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
         CJSEPort cjsePort = cjseSimulatorTestUtil.getWebServicePort();
         SubmitRequest submitRequest = cjseSimulatorTestUtil.createSoapRequest("13", TestData.MESSAGE_WITH_URN_42TK1000218_AND_FAMILY_NAME_PAUL);
         final SubmitResponse submitResponse = cjsePort.submit(submitRequest);
-        Assert.assertNotNull(submitResponse);
-        Assert.assertEquals(1, submitResponse.getResponseCode());
-        Assert.assertEquals("SUCCESS", submitResponse.getResponseText());
+        Assertions.assertNotNull(submitResponse);
+        Assertions.assertEquals(1, submitResponse.getResponseCode());
+        Assertions.assertEquals("SUCCESS", submitResponse.getResponseText());
     }
 
     private void createFileWithId13Urn4321AndFamilyNameHurley() throws DatatypeConfigurationException, MalformedURLException {
@@ -120,9 +121,9 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
         CJSEPort cjsePort = cjseSimulatorTestUtil.getWebServicePort();
         SubmitRequest submitRequest = cjseSimulatorTestUtil.createSoapRequest("13", TestData.MESSAGE_WITH_URN_4321_AND_FAMILY_NAME_HURLEY);
         final SubmitResponse submitResponse = cjsePort.submit(submitRequest);
-        Assert.assertNotNull(submitResponse);
-        Assert.assertEquals(1, submitResponse.getResponseCode());
-        Assert.assertEquals("SUCCESS", submitResponse.getResponseText());
+        Assertions.assertNotNull(submitResponse);
+        Assertions.assertEquals(1, submitResponse.getResponseCode());
+        Assertions.assertEquals("SUCCESS", submitResponse.getResponseText());
     }
 
     private void createFileWithId12Urn1234AndFamilyNameSmith() throws DatatypeConfigurationException, MalformedURLException {
@@ -130,9 +131,9 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
         CJSEPort cjsePort = cjseSimulatorTestUtil.getWebServicePort();
         SubmitRequest submitRequest = cjseSimulatorTestUtil.createSoapRequest("12", TestData.MESSAGE_WITH_URN_1234_AND_FAMILY_NAME_SMITH);
         final SubmitResponse submitResponse = cjsePort.submit(submitRequest);
-        Assert.assertNotNull(submitResponse);
-        Assert.assertEquals(1, submitResponse.getResponseCode());
-        Assert.assertEquals("SUCCESS", submitResponse.getResponseText());
+        Assertions.assertNotNull(submitResponse);
+        Assertions.assertEquals(1, submitResponse.getResponseCode());
+        Assertions.assertEquals("SUCCESS", submitResponse.getResponseText());
     }
 
     private void createFileWithId11Urn1234AndFamilyNameSmith() throws DatatypeConfigurationException, MalformedURLException {
@@ -140,9 +141,9 @@ public class CjseGetMessageByUrnAndFamilyNameResponseTransformerTest {
         CJSEPort cjsePort = cjseSimulatorTestUtil.getWebServicePort();
         SubmitRequest submitRequest = cjseSimulatorTestUtil.createSoapRequest("11", TestData.MESSAGE_WITH_URN_1234_AND_FAMILY_NAME_SMITH);
         final SubmitResponse submitResponse = cjsePort.submit(submitRequest);
-        Assert.assertNotNull(submitResponse);
-        Assert.assertEquals(1, submitResponse.getResponseCode());
-        Assert.assertEquals("SUCCESS", submitResponse.getResponseText());
+        Assertions.assertNotNull(submitResponse);
+        Assertions.assertEquals(1, submitResponse.getResponseCode());
+        Assertions.assertEquals("SUCCESS", submitResponse.getResponseText());
     }
 
 

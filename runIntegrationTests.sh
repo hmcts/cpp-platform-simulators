@@ -3,10 +3,6 @@
 # Script that runs, liquibase, deploys wars and runs integration tests
 CONTEXT_NAME=simulators
 
-FRAMEWORK_LIBRARIES_VERSION=17.101.2
-FRAMEWORK_VERSION=17.101.6
-EVENT_STORE_VERSION=17.101.5
-
 DOCKER_CONTAINER_REGISTRY_HOST_NAME=crmdvrepo01
 
 #fail script on error
@@ -25,10 +21,9 @@ buildDeployAndTest() {
   mvn clean install
   undeployWarsFromDocker
   buildAndStartContainers
-  rm -rf $WILDFLY_DEPLOYMENT_DIR/*.deployed
-  rm -rf $WILDFLY_DEPLOYMENT_DIR/*.war
-  find . -iname "*.war"  -exec cp {} $WILDFLY_DEPLOYMENT_DIR \;
-  docker cp $CPP_DOCKER_DIR/containers/wildfly/deployments containers-cpp-wildfly-1:/opt/jboss/wildfly/standalone
+  # WildFly 40 does not scan standalone/deployments: deploy through jboss-cli (cpp-platform-simulators-*.war)
+  waitForWildflyToBoot
+  doDeployWars cpp-platform simulators
 }
 
 buildDeployAndTest
