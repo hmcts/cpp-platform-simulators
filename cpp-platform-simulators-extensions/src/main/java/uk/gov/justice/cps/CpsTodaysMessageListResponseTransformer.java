@@ -1,11 +1,11 @@
 package uk.gov.justice.cps;
 
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
-
 import uk.gov.justice.common.AbstractTodaysMessageListResponseTransformer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.CPS_DIR;
 
 public class CpsTodaysMessageListResponseTransformer extends AbstractTodaysMessageListResponseTransformer {
 

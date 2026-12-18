@@ -1,5 +1,10 @@
 package cpp.platform.simulators;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import com.github.tomakehurst.wiremock.client.WireMock;
+
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
@@ -8,12 +13,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-
-import com.github.tomakehurst.wiremock.client.WireMock;
-
-public class WiremockInitialiseTest {
+class WiremockInitialiseTest {
 
     public void setupTest() {
 

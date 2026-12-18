@@ -1,11 +1,11 @@
 package uk.gov.justice.twiff.transformer;
 
-import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DIR;
-
 import uk.gov.justice.common.AbstractTodaysMessageListResponseTransformer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static uk.gov.justice.twiff.transformer.util.GlobalConstants.TWIF_DIR;
 
 public class TodaysMessageListResponseTransformer extends AbstractTodaysMessageListResponseTransformer {
 

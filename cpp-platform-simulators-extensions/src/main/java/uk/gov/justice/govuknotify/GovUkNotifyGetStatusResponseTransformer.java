@@ -1,24 +1,23 @@
 package uk.gov.justice.govuknotify;
 
-import static java.lang.String.format;
-import static java.time.ZoneOffset.UTC;
-import static java.util.UUID.randomUUID;
-import static javax.json.Json.createObjectBuilder;
-
 import java.time.ZonedDateTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.json.JsonObjectBuilder;
+import jakarta.json.JsonObjectBuilder;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static java.lang.String.format;
+import static java.time.ZoneOffset.UTC;
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createObjectBuilder;
 
 /**
  * Simulates {@code GET /v2/notifications/{id}} on the Gov.UK Notify API — the status poll the client
@@ -27,7 +26,7 @@ import org.slf4j.LoggerFactory;
  * {@link GovUkNotifySendPrecompiledLetterResponseTransformer} (the next status of the letter's
  * lifecycle), answering as an email or a letter accordingly.
  */
-public class GovUkNotifyGetStatusResponseTransformer extends ResponseDefinitionTransformer {
+public class GovUkNotifyGetStatusResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     public static final String GOV_UK_NOTIFY_GET_STATUS_RESPONSE_TRANSFORMER = "gov-uk-notify-get-status-response-transformer";
 
@@ -37,8 +36,8 @@ public class GovUkNotifyGetStatusResponseTransformer extends ResponseDefinitionT
     private static final String SERVICE_USER_ID = "d43135e4-fff3-45df-9a7e-bc7018a4a589";
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
         final ResponseDefinition authError = GovUkNotifyContract.authError(request);
         if (authError != null) {
             LOGGER.info("Gov.UK Notify simulator: rejecting status poll with 403 (missing/invalid Authorization Bearer token)");

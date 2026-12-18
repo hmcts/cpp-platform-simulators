@@ -1,9 +1,5 @@
 package uk.gov.justice.cps;
 
-import static java.util.Base64.getEncoder;
-import static javax.json.Json.createObjectBuilder;
-import static uk.gov.justice.util.UrlUtil.getFileNameFromUrl;
-
 import uk.gov.justice.twiff.transformer.util.GlobalConstants;
 
 import java.io.IOException;
@@ -11,22 +7,25 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class CpsGetFileResponseTransformer extends ResponseDefinitionTransformer {
+import static java.util.Base64.getEncoder;
+import static jakarta.json.Json.createObjectBuilder;
+import static uk.gov.justice.util.UrlUtil.getFileNameFromUrl;
+
+public class CpsGetFileResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     public static final String CPS_GET_FILE_RESPONSE_TRANSFORMER = "cps-get-file-response-transformer";
     private final static Logger LOGGER = LoggerFactory.getLogger(CpsGetFileResponseTransformer.class);
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
         long currentTime = System.currentTimeMillis();
         LOGGER.info("Request received to get message : {}", request.getUrl());
         ResponseDefinition responseDefinition1;

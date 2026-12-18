@@ -1,25 +1,24 @@
 package uk.gov.justice.govuknotify;
 
-import static java.lang.String.format;
-import static java.util.UUID.randomUUID;
-import static javax.json.Json.createObjectBuilder;
-
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.json.JsonObject;
-import javax.json.JsonString;
-import javax.json.JsonValue;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonString;
+import jakarta.json.JsonValue;
 
 import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
-import com.github.tomakehurst.wiremock.common.FileSource;
-import com.github.tomakehurst.wiremock.extension.Parameters;
-import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformer;
+import com.github.tomakehurst.wiremock.extension.ResponseDefinitionTransformerV2;
 import com.github.tomakehurst.wiremock.http.Request;
 import com.github.tomakehurst.wiremock.http.ResponseDefinition;
+import com.github.tomakehurst.wiremock.stubbing.ServeEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static java.lang.String.format;
+import static java.util.UUID.randomUUID;
+import static jakarta.json.Json.createObjectBuilder;
 
 /**
  * Simulates {@code POST /v2/notifications/email} on the Gov.UK Notify API for lower environments.
@@ -45,7 +44,7 @@ import org.slf4j.LoggerFactory;
  *       has no meaning to the real service; a reserved recipient address takes precedence over it.</li>
  * </ol>
  */
-public class GovUkNotifySendEmailResponseTransformer extends ResponseDefinitionTransformer {
+public class GovUkNotifySendEmailResponseTransformer implements ResponseDefinitionTransformerV2 {
 
     public static final String GOV_UK_NOTIFY_SEND_EMAIL_RESPONSE_TRANSFORMER = "gov-uk-notify-send-email-response-transformer";
 
@@ -64,8 +63,8 @@ public class GovUkNotifySendEmailResponseTransformer extends ResponseDefinitionT
             "simulator\\.notify:(permanent-failure|temporary-failure|technical-failure)", Pattern.CASE_INSENSITIVE);
 
     @Override
-    public ResponseDefinition transform(final Request request, final ResponseDefinition responseDefinition,
-                                        final FileSource fileSource, final Parameters parameters) {
+    public ResponseDefinition transform(final ServeEvent serveEvent) {
+        final Request request = serveEvent.getRequest();
         final ResponseDefinition authError = GovUkNotifyContract.authError(request);
         if (authError != null) {
             LOGGER.info("Gov.UK Notify simulator: rejecting send with 403 (missing/invalid Authorization Bearer token)");

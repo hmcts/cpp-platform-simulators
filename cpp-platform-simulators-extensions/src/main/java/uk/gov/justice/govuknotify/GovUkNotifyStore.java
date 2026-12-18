@@ -1,7 +1,5 @@
 package uk.gov.justice.govuknotify;
 
-import static java.util.Arrays.asList;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -12,6 +10,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import static java.util.Arrays.asList;
 
 /**
  * Correlates the calls the Gov.UK Notify client makes: the send POST mints a notification id and
