@@ -60,9 +60,8 @@
                             <packagingExcludes combine.self="override">WEB-INF/lib/resteasy-core-*.jar,WEB-INF/lib/resteasy-core-spi-*.jar,WEB-INF/lib/resteasy-jackson-provider-*.jar,WEB-INF/lib/resteasy-multipart-provider-*.jar,WEB-INF/lib/resteasy-servlet-initializer-*.jar,WEB-INF/lib/resteasy-jaxb-provider-*.jar,WEB-INF/lib/jakarta.ws.rs-api-*.jar,WEB-INF/lib/spring-webmvc-*.jar</packagingExcludes>
                             <archive>
                                 <manifestEntries>
-                                    <!-- WireMock 3's Apache HttpClient 5 uses jdk.net.Sockets, which WildFly
-                                         does not expose to deployments by default -->
-                                    <Dependencies>jdk.net</Dependencies>
+                                    <!-- jdk.net: WireMock 3 HttpClient; jakarta.mail.api: CPS multipart transformers -->
+                                    <Dependencies>jdk.net, jakarta.mail.api services</Dependencies>
                                 </manifestEntries>
                             </archive>
                         </configuration>

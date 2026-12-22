@@ -73,14 +73,6 @@
 
         </exclusions>
 
-        <dependencies>
-
-            <!-- jakarta.mail is provided-scope (jakartaee-api) and is not added implicitly on WildFly 40;
-                 needed by the CPS multipart transformers (MimeMultipart / ByteArrayDataSource) -->
-            <module name="jakarta.mail.api" services="import"/>
-
-        </dependencies>
-
     </deployment>
 
 </jboss-deployment-structure>
