@@ -3,7 +3,7 @@
     <parent>
         <artifactId>cpp-platform-simulators-parent</artifactId>
         <groupId>uk.gov.justice.services</groupId>
-        <version>25.0.27-CHD-2880-SNAPSHOT</version>
+        <version>25.0.28-CHD-2880-SNAPSHOT</version>
     </parent>
     <modelVersion>4.0.0</modelVersion>
 
