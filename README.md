@@ -30,5 +30,5 @@ platform_simulators_image_tag is (or can be) defined at multiple levels as below
 * [dev env](cpp-aks-deploy/blob/simulators-java-17/helmsman_vars/dev.env)
 
 Above tag can be overridden in below cpp.pipeline project file (similar to contexts)
-* [cpp.pipeline/aks-pipeline.versions.yml](/cpp.pipeline/+/refs/heads/main/aks-pipeline.versions.yml)
+* [cpp.pipeline/aks-pipeline.versions.yml](https://github.com/hmcts/cpp.pipeline/blob/main/aks-pipeline.versions.yml)
 
